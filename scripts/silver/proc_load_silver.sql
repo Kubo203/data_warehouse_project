@@ -1,3 +1,33 @@
+/*
+===============================================================================
+Stored Procedure: Load Silver Layer (Bronze -> Silver)
+===============================================================================
+Script Purpose:
+    Transforms data from the 'bronze' tables and loads it into the 'silver'
+    tables. For each table it truncates the silver table, inserts the cleaned
+    data and prints how long the load took.
+
+    Transformations applied:
+        - Removing duplicates (keeps the latest record per customer).
+        - Trimming extra spaces and removing hidden carriage returns (CHAR(13)).
+        - Standardising codes into readable values
+          (e.g. 'M' -> 'Male', 'S' -> 'Single', 'US'/'USA' -> 'United States').
+        - Replacing missing or unknown values with 'n/a' or 0.
+        - Converting integer dates (YYYYMMDD) to DATE, and setting invalid
+          dates to NULL.
+        - Deriving values: category ID from the product key, product end dates,
+          and sales = quantity * price when the source value is wrong.
+        - Aligning customer IDs so CRM and ERP records can be joined.
+
+Parameters:
+    None. The procedure takes no parameters and returns no values.
+
+Usage:
+    EXEC silver.load_silver;
+    (Run bronze.load_bronze first so the bronze tables contain data.)
+===============================================================================
+*/
+
 Create Or Alter PROCEDURE silver.load_silver AS
 BEGIN
 
@@ -39,6 +69,7 @@ BEGIN
                 SELECT *,
                 ROW_NUMBER() OVER (PARTITION BY cst_id ORDER BY cst_create_date DESC) as flag_last
                 FROM bronze.crm_cust_info
+                WHERE cst_id IS NOT NULL
             )t WHere flag_last =1;
         SET @end_time = GETDATE();
 		PRINT '>> Load Duration: ' + CAST(DATEDIFF(second, @start_time, @end_time) AS NVARCHAR) + ' seconds';

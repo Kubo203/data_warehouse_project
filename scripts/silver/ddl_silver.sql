@@ -1,3 +1,22 @@
+/*
+===============================================================================
+DDL Script: Create Silver Tables
+===============================================================================
+Script Purpose:
+    Creates the tables in the 'silver' schema. The silver layer stores cleaned
+    and standardised data from the bronze layer. The structure mirrors bronze,
+    with these differences:
+        - crm_prd_info has an extra 'cat_id' column (split out of prd_key).
+        - Date columns use proper DATE types (sales dates are INT in bronze).
+        - Every table has a 'dwh_create_date' column recording when the row
+          was loaded into the warehouse.
+
+WARNING:
+    Each table is DROPPED first if it already exists, so running this script
+    deletes all data currently stored in the silver tables.
+===============================================================================
+*/
+
 USE DataWarehouse;
 GO
 

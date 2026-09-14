@@ -1,3 +1,27 @@
+/*
+===============================================================================
+Stored Procedure: Load Bronze Layer (Source -> Bronze)
+===============================================================================
+Script Purpose:
+    Loads data from the source CSV files into the 'bronze' tables.
+    For each table the procedure:
+        1. Truncates the table (removes existing rows).
+        2. Uses BULK INSERT to load the CSV file (header row skipped).
+        3. Prints how long the load took.
+    Any error is caught and its message, number and state are printed.
+
+Source files (paths inside the SQL Server container):
+    /var/opt/mssql/datasets/source_crm/  cust_info.csv, prd_info.csv, sales_details.csv
+    /var/opt/mssql/datasets/source_erp/  CUST_AZ12.csv, LOC_A101.csv, PX_CAT_G1V2.csv
+
+Parameters:
+    None. The procedure takes no parameters and returns no values.
+
+Usage:
+    EXEC bronze.load_bronze;
+===============================================================================
+*/
+
 Create Or Alter PROCEDURE bronze.load_bronze AS
 BEGIN
     DECLARE @start_time DATETIME, @end_time DATETIME;

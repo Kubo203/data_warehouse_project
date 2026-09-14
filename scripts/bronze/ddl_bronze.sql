@@ -1,3 +1,22 @@
+/*
+===============================================================================
+DDL Script: Create Bronze Tables
+===============================================================================
+Script Purpose:
+    Creates the tables in the 'bronze' schema. The bronze layer stores the raw
+    data exactly as it arrives from the source systems (CRM and ERP CSV files),
+    with no cleaning or transformation.
+
+    Tables created:
+        CRM: bronze.crm_cust_info, bronze.crm_prd_info, bronze.crm_sales_details
+        ERP: bronze.erp_cust_az12, bronze.erp_loc_a101, bronze.erp_px_cat_g1v2
+
+WARNING:
+    Each table is DROPPED first if it already exists, so running this script
+    deletes all data currently stored in the bronze tables.
+===============================================================================
+*/
+
 USE DataWarehouse;
 GO
 
